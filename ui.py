@@ -27,15 +27,22 @@ def error_page():
     return page('<p class="empty">เชื่อมต่อ TMDB ไม่ได้ชั่วคราว กรุณาลองใหม่</p>')
 
 
+ICONS = {"Action": "🎬", "Adventure": "🧗", "Animation": "🎨", "Comedy": "🎭",
+         "Crime": "🕵️", "Documentary": "📽️", "Drama": "😢", "Fantasy": "🦄",
+         "Horror": "👻", "Mystery": "🔍", "Romance": "💗", "Sci-Fi": "🚀",
+         "Thriller": "🔪", "new": "🔥", "old": "🎞️", "all": "🌏"}
+
+
 def chips(kind, name, options, selected):
     return "".join(
         f'<label class="chip"><input type="{kind}" name="{name}" value="{k}"'
-        f'{" checked" if k in selected else ""}><span>{escape(v)}</span></label>'
+        f'{" checked" if k in selected else ""}><span><b>{ICONS.get(k) or escape(v[0])}</b> {escape(v)}</span></label>'
         for k, v in options.items())
 
 
-def section(title, content):
-    return f'<div class="section"><h2>{title}</h2><div class="chips">{content}</div></div>'
+def section(title, content, extra=""):
+    return (f'<div class="section {extra}"><h2>{title}</h2>'
+            f'<div class="chips">{content}</div></div>')
 
 
 def card(score, movie, names, link, skip_url):
@@ -57,7 +64,7 @@ def card(score, movie, names, link, skip_url):
 
 
 def render_page(genres, platforms, times, periods, liked, chosen, minutes,
-                period, exclude, picks):
+                period, exclude, picks, logos):
     def url(excluded):
         query = {"genre": liked, "provider": chosen, "minutes": minutes,
                  "period": period, "exclude": sorted(set(excluded))}
@@ -66,16 +73,27 @@ def render_page(genres, platforms, times, periods, liked, chosen, minutes,
     options = "".join(
         f'<option value="{m}"{" selected" if m == minutes else ""}>{t}</option>'
         for m, t in times.items())
+    tiles = "".join(
+        f'<label class="chip"><input type="checkbox" name="provider" value="{i}"'
+        f'{" checked" if i in chosen else ""}><span>'
+        f'<img src="https://image.tmdb.org/t/p/w92{logos.get(i)}" alt="" width="34" height="34"><br>'
+        f'{escape(n)}</span></label>'
+        for i, n in platforms.items())
     form = (
-        '<main class="panel"><header><h1>คืนนี้<span>ดูอะไรดี</span></h1>'
-        '<p>เลือกแนว แพลตฟอร์ม และเวลาที่มี ให้โมเดลช่วยคัดเรื่องที่ใช่</p></header>'
+        '<main class="panel"><header><h1>คืนนี้<span>ดูอะไรดี</span> 🍿</h1>'
+        '<p>เลือกแนว แพลตฟอร์ม และเวลาที่มี ให้โมเดลช่วยคัดเรื่องที่ใช่</p>'
+        '<div class="pill">✨ ข้อมูลหนังจาก TMDB ณ เวลาที่ค้นหา</div></header>'
         '<form method="get">'
-        + section('เลือกแนวที่ชอบ <small id="genre-count"></small>',
+        + section('1. เลือกแนวที่ชอบ <small id="genre-count"></small>',
                   chips("checkbox", "genre", genres, liked))
-        + section("แพลตฟอร์มที่ใช้ดู", chips("checkbox", "provider", platforms, chosen))
-        + section("ช่วงหนัง", chips("radio", "period", periods, [period]))
-        + section("มีเวลาดู", f'<select name="minutes">{options}</select>')
-        + '<button class="btn" type="submit">แนะนำเลย</button></form></main>'
+        + section("2. แพลตฟอร์มที่ใช้ดู", tiles, "tiles")
+        + section("3. ช่วงหนัง", chips("radio", "period", periods, [period]), "wide")
+        + section("4. มีเวลาดู", f'<select name="minutes">{options}</select><div class="quick">'
+                  '<button type="button" data-min="90">1.5 ชม.</button>'
+                  '<button type="button" data-min="120">2 ชม.</button>'
+                  '<button type="button" data-min="150">2.5 ชม.</button></div>', "time")
+        + '<button class="btn" type="submit">แนะนำเลย ✨<small>ประมวลผลหาหนังที่เหมาะกับคุณ</small></button>'
+        '<button class="surprise" type="button">🎲 สุ่มหนังทันที</button></form></main>'
     )
     if picks is None:
         return page(form)
