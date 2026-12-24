@@ -130,3 +130,9 @@ def home(genre: list[str] = Query(default=[]),
         genres={g: th for g, (_, th) in GENRES.items()}, platforms=available,
         times=TIMES, periods=PERIODS, liked=liked, chosen=chosen,
         minutes=minutes, period=period, exclude=exclude, picks=picks)
+
+
+@app.get("/providers")
+def list_providers():
+    found = tmdb("/watch/providers/movie", {"watch_region": "TH"})
+    return sorted(p["provider_name"] for p in found)
