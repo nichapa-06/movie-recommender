@@ -7,3 +7,18 @@ function update(changed) {
 }
 inputs.forEach(el => el.addEventListener('change', () => update(el)));
 update();
+
+// ปุ่มลัดเลือกเวลา
+const time = document.querySelector('select[name="minutes"]');
+document.querySelectorAll('[data-min]').forEach(b =>
+  b.addEventListener('click', () => { time.value = b.dataset.min; }));
+
+// สุ่มทันที: สุ่ม 1 แนว และถ้ายังไม่เลือกแพลตฟอร์มให้เลือกทั้งหมด
+document.querySelector('.surprise')?.addEventListener('click', () => {
+  inputs.forEach(el => { el.checked = false; });
+  inputs[Math.floor(Math.random() * inputs.length)].checked = true;
+  const platforms = [...document.querySelectorAll('input[name="provider"]')];
+  if (!platforms.some(el => el.checked)) platforms.forEach(el => { el.checked = true; });
+  update();
+  time.form.requestSubmit();
+});
