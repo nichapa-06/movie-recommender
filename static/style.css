@@ -44,3 +44,22 @@ a { color:var(--pink); }
 .card-body .link-button { margin-top:auto; }
 .empty { margin-top:2rem; padding:1.5rem; text-align:center; border:1px dashed var(--border); border-radius:14px; }
 footer { margin-top:2rem; text-align:center; font-size:.78rem; }
+
+/* ธีมตามแบบสไลด์ */
+.panel { max-width:640px; margin:0 auto; border:1px solid rgba(220,38,38,.3); }
+.pill { display:inline-block; margin-top:.8rem; padding:.35rem 1rem; font-size:.8rem; color:var(--pink);
+  border:1px solid rgba(220,38,38,.4); background:rgba(220,38,38,.12); border-radius:999px; }
+.section h2 { border:0; padding:0; }
+.chip span { color:var(--text); }
+.chip b { font-weight:700; }
+.tiles .chips, .wide .chips { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); }
+.wide .chips { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+.tiles span, .wide span { width:100%; height:100%; text-align:center; }
+.tiles b { display:block; font-size:1.3rem; color:var(--pink); }
+.time .chips { justify-content:space-between; align-items:center; }
+.quick { display:flex; gap:.5rem; }
+.quick button, .surprise { font:inherit; color:var(--muted); cursor:pointer; background:none;
+  border:1px solid var(--border); border-radius:999px; padding:.35rem .8rem; }
+.btn small { display:block; margin:0; font-size:.75rem; color:var(--pink); }
+.surprise { display:block; margin:.9rem auto 0; border:0; }
+@media (max-width:500px) { .panel { padding:1.25rem; } }
