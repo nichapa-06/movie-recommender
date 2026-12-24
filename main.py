@@ -30,8 +30,8 @@ GENRES = {
 TIMES = {90: "1.5 ชั่วโมง", 120: "2 ชั่วโมง", 150: "2.5 ชั่วโมง",
          180: "3 ชั่วโมงขึ้นไป"}
 PERIODS = {"new": "หนังใหม่ (ภายใน 1 ปี)", "old": "หนังเก่า", "all": "ทั้งหมด"}
-PLATFORMS = ["Netflix", "Amazon Prime Video", "HBO Max", "Apple TV+",
-             "Apple TV", "Viu", "iQIYI", "WeTV", "TrueID"]
+PLATFORMS = ["Netflix", "Amazon Prime Video", "HBO Max", "Apple TV",
+             "Viu", "Monomax", "Tencent Video", "MUBI"]
 
 
 def tmdb(path, params=None):
@@ -55,10 +55,23 @@ def providers():
             or p["provider_name"].lower().startswith("disney")}
 
 
-def features(liked, movie_genres, year):
+@lru_cache
+def logos():
+    """โลโก้แพลตฟอร์มที่ TMDB ให้มา"""
+    found = tmdb("/watch/providers/movie", {"watch_region": "TH"})
+    return {p["provider_id"]: p.get("logo_path") for p in found}
+
+
+def features(liked, movie_genres, year, rating):
     return ([int(g in liked) for g in GENRES]
             + [int(g in movie_genres) for g in GENRES]
-            + [len(set(liked) & set(movie_genres)), year])
+            + [len(set(liked) & set(movie_genres)), year, rating])
+
+
+def movie_rating(movie):
+    """คะแนน TMDB (เต็ม 10) แปลงเป็นเต็ม 5 และถ่วงด้วยค่ากลางเมื่อมีคนให้คะแนนน้อย"""
+    votes = movie.get("vote_count", 0)
+    return (movie.get("vote_average", 0) / 2 * votes + 5 * 3.5) / (votes + 5)
 
 
 def find_movies(liked, platforms, minutes, period):
@@ -101,7 +114,8 @@ def recommend(liked, platforms, minutes, period, excluded):
     id_to_name = {v[0]: k for k, v in GENRES.items()}
     X = [features(liked,
                   [id_to_name[i] for i in m.get("genre_ids", []) if i in id_to_name],
-                  int((m.get("release_date") or str(date.today()))[:4]))
+                  int((m.get("release_date") or str(date.today()))[:4]),
+                  movie_rating(m))
          for m in movies]
     scores = model.predict_proba(X)[:, 1]
     top = sorted(zip(scores, movies), key=lambda t: t[0], reverse=True)[:5]
@@ -128,11 +142,5 @@ def home(genre: list[str] = Query(default=[]),
 
     return render_page(
         genres={g: th for g, (_, th) in GENRES.items()}, platforms=available,
-        times=TIMES, periods=PERIODS, liked=liked, chosen=chosen,
+        logos=logos(), times=TIMES, periods=PERIODS, liked=liked, chosen=chosen,
         minutes=minutes, period=period, exclude=exclude, picks=picks)
-
-
-@app.get("/providers")
-def list_providers():
-    found = tmdb("/watch/providers/movie", {"watch_region": "TH"})
-    return sorted(p["provider_name"] for p in found)
